@@ -1,6 +1,33 @@
 import { useEffect, useRef, useState } from "react";
-import { keycloak, displayName } from "./lib/auth";
+import { keycloak, displayName, roles } from "./lib/auth";
 import { listModels, streamChat, type ChatMessage } from "./lib/api";
+
+function AguardaAprovacao() {
+  return (
+    <div className="mx-auto flex h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
+      <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true" className="text-accent">
+        <circle cx="16" cy="16" r="12.5" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M10 12.5h12M8 16h16M10 19.5h12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+      <h1 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold">
+        A sua conta foi criada
+      </h1>
+      <p className="mt-3 text-ink-2">
+        O acesso à plataforma aguarda aprovação da direção da associação.
+        Recebe acesso assim que a adesão for confirmada.
+      </p>
+      <p className="mt-2 text-sm text-ink-2">
+        Dúvidas? Escreva para geral@viseuai.org.
+      </p>
+      <button
+        onClick={() => keycloak.logout({ redirectUri: "https://viseuai.org" })}
+        className="mt-6 rounded-lg border border-line bg-surface px-4 py-2 font-medium text-ink-2 hover:border-line-strong hover:text-ink"
+      >
+        Sair
+      </button>
+    </div>
+  );
+}
 
 function Marca() {
   return (
@@ -12,6 +39,11 @@ function Marca() {
 }
 
 export default function App() {
+  if (!roles().includes("member")) return <AguardaAprovacao />;
+  return <Conversa />;
+}
+
+function Conversa() {
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
